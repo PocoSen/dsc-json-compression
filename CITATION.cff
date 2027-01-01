@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the paper; see DATA_SOURCES.md for full dataset provenance (DataCastle SmokeDetection, GitHub MIT datasets, and CC BY-ND 4.0 ETDataset) and licences."
+title: "DSC: A Compression Algorithm for JSON Communication Data in IoT"
+authors:
+  - family-names: Wang
+    given-names: Sen
+  - family-names: Zhu
+    given-names: Kongwei
+year: 2025
+doi: 10.1049/icp.2025.2750
+preferred-citation:
+  type: conference-paper
+  title: "DSC: A Compression Algorithm for JSON Communication Data in IoT"
+  authors:
+    - family-names: Wang
+      given-names: Sen
+    - family-names: Zhu
+      given-names: Kongwei
+  year: 2025
+  conference: "4th International Conference on Electronic Information Engineering, Big Data and Computer Technology (EIBDCT 2025)"
+  publisher: "IET Conference Proceedings"
+  doi: 10.1049/icp.2025.2750

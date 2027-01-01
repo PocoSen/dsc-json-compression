@@ -1,0 +1,21 @@
+# Copy to clients.yaml and adjust downstream endpoints
+HTTP:
+  - url: http://127.0.0.1
+    port: 10010
+    timeout: 30
+    retry_policy:
+      retries: 3
+      delay: 5
+  - url: http://127.0.0.1
+    port: 10011
+  - url: http://127.0.0.1
+    port: 10012
+
+MQTT:
+  - host: 127.0.0.1
+    port: 1883
+    client_id: DMC
+    username: username
+    password: password
+    topic: t1
+    QoS: 1

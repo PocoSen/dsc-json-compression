@@ -1,0 +1,28 @@
+# Compiled binaries & test outputs
+harness/harness
+harness/harness.exe
+tools/czsamples/czsamples
+tools/czsamples/czsamples.exe
+*.exe
+*.test
+*.log
+
+# Local middleware configs & runtime artifacts
+decoder-go/config.yaml
+decoder-go/clients.yaml
+results/harness_run.txt
+results/raw/
+
+# Generated large benchmark datasets (generate via scripts/, not stored in git)
+data/benchmark/*_50m.jsonl.gz
+data/benchmark/paper_*m.jsonl.gz
+data/augmented/
+data/splits/
+data/cz_dicts/
+data/github_raw/
+results/dicts/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store

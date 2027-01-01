@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" width="1240" height="720" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans, sans-serif">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#0b1224"/>
+    <stop offset="100%" stop-color="#111c35"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#22d3ee"/>
+    <stop offset="100%" stop-color="#34d399"/>
+  </linearGradient>
+  <marker id="arrowUp" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#22d3ee"/>
+  </marker>
+  <marker id="arrowDown" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#34d399"/>
+  </marker>
+</defs>
+<rect x="4" y="4" width="1232" height="712" rx="24" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+<text x="620" y="52" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="700">DSC Cloud-Edge Dynamic Dictionary Closed Loop</text>
+<text x="620" y="84" text-anchor="middle" fill="#94a3b8" font-size="16">Zero-training bootstrap · Partial replacement never drops keys · Online evolution · Version-ring resilience</text>
+<rect x="80" y="108" width="1080" height="4" rx="2" fill="url(#accent)" opacity="0.7"/>
+<rect x="36" y="145" width="310" height="395" rx="18" fill="#0f1b33" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.5"/>
+<text x="191" y="185" text-anchor="middle" fill="#22d3ee" font-size="19" font-weight="700">Edge · LuatOS Encoder</text>
+<text x="191" y="210" text-anchor="middle" fill="#64748b" font-size="13" font-family="monospace">encoder-lua/</text>
+<text x="58" y="248" fill="#a5f3fc" font-size="14.5">Cold start: dict = {} / version = 0</text>
+<text x="58" y="292" fill="#e2e8f0" font-size="14.5">D Key Substitution (known keys only)</text>
+<text x="58" y="336" fill="#e2e8f0" font-size="14.5">S Canonical CBOR Serialization</text>
+<text x="58" y="380" fill="#e2e8f0" font-size="14.5">C FastLZ Compression (CF-DSC)</text>
+<text x="58" y="424" fill="#a5f3fc" font-size="14.5">Header: 3-bit version + length</text>
+<text x="58" y="468" fill="#e2e8f0" font-size="14.5">Payload bound to version checkSum</text>
+<rect x="894" y="145" width="310" height="395" rx="18" fill="#0f1b33" stroke="#a78bfa" stroke-width="1.5" stroke-opacity="0.55"/>
+<text x="1049" y="185" text-anchor="middle" fill="#c4b5fd" font-size="19" font-weight="700">Cloud Middleware · Go / Gin</text>
+<text x="1049" y="210" text-anchor="middle" fill="#64748b" font-size="13" font-family="monospace">decoder-go/</text>
+<text x="912" y="248" fill="#e2e8f0" font-size="13.8">EMQX Webhook: POST /emqx/report</text>
+<text x="912" y="300" fill="#e2e8f0" font-size="13.8">frame.Parse: lookup checkSum by version</text>
+<text x="912" y="352" fill="#e2e8f0" font-size="13.8">SeparateKey: int IDs via table / raw new keys</text>
+<text x="912" y="404" fill="#e2e8f0" font-size="13.8">FastLZ + CBOR decode + ID-to-key restore</text>
+<text x="912" y="456" fill="#e2e8f0" font-size="13.8">Clean JSON -&gt; HTTP forward / MQTT republish</text>
+<rect x="392" y="305" width="456" height="235" rx="18" fill="#10241f" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.6"/>
+<text x="620" y="342" text-anchor="middle" fill="#34d399" font-size="19" font-weight="700">Dynamic Dictionary Engine</text>
+<text x="620" y="365" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-family="monospace" opacity="0.8">decoder-go/dsc/dictionary/</text>
+<text x="414" y="400" fill="#ecfdf5" font-size="14.5">CountTable: live key-frequency counting</text>
+<text x="414" y="434" fill="#ecfdf5" font-size="14.5">PUT /dict/update/:w triggers export / FLWS</text>
+<text x="414" y="468" fill="#ecfdf5" font-size="14.5">8-slot ring: slot 0 reserved, slots 1-7 rotate</text>
+<text x="414" y="502" fill="#ecfdf5" font-size="14.5">Self-healing: new keys trigger targeted push</text>
+<line x1="346" y1="205" x2="886" y2="205" stroke="#22d3ee" stroke-width="3" marker-end="url(#arrowUp)"/>
+<text x="616" y="168" text-anchor="middle" fill="#67e8f9" font-size="15" font-weight="600">MQTT Uplink  topic: /dsc/p/&lt;clientId&gt;</text>
+<text x="616" y="192" text-anchor="middle" fill="#cbd5e1" font-size="13.5">Mixed integer IDs + raw string keys in one frame</text>
+<line x1="894" y1="265" x2="354" y2="265" stroke="#34d399" stroke-width="3" marker-end="url(#arrowDown)"/>
+<text x="624" y="259" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="600">MQTT Downlink  topic: /dsc/d/&lt;clientId&gt;</text>
+<text x="624" y="288" text-anchor="middle" fill="#a7f3d0" font-size="13" font-family="monospace">JSON: { version, checksum, dict }</text>
+<path d="M 848 375 C 870 375, 870 340, 894 340" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M 894 395 C 872 395, 870 412, 848 412" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="120" y="600" width="1000" height="62" rx="14" fill="#1e293b" opacity="0.65"/>
+<text x="620" y="638" text-anchor="middle" fill="#e2e8f0" font-size="17">Historical dictionaries stay in ring slots: older devices and in-flight frames still decode</text>
+</svg>

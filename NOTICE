@@ -1,0 +1,38 @@
+Third-party components (installed via Go modules / vendored Lua):
+
+Go (see go.mod / go.sum for exact versions and their own licences):
+- github.com/goccy/go-json                     MIT
+- github.com/klauspost/compress (zstd)        BSD-3-Clause
+- github.com/pierrec/lz4/v4                   BSD-3-Clause
+- github.com/golang/snappy                    BSD-3-Clause
+- github.com/fananchong/fastlz-go             see upstream (FastLZ port)
+- github.com/fxamacker/cbor/v2                MIT
+- github.com/shamaton/msgpack/v2              MIT
+- github.com/MaxHalford/eaopt                 MIT
+- gonum.org/v1/gonum                          BSD-3-Clause
+- github.com/gin-gonic/gin                    MIT
+- github.com/gorilla/websocket                BSD-2-Clause
+- gopkg.in/yaml.v3                            MIT / Apache-2.0
+
+Lua:
+- encoder-lua/cbor.lua                        based on Zash/lua-cbor (MIT), see file header
+- encoder-lua (DCM encoder)                   part of this work
+- LuatOS simulator is NOT included in this repository.
+
+Attribution / 来源署名
+- Paper: Sen Wang, Kongwei Zhu, "DSC: A Compression Algorithm for JSON Communication Data in IoT",
+  EIBDCT 2025, IET Conference Proceedings, DOI 10.1049/icp.2025.2750
+- Public IoT dataset: DataCastle SmokeDetection (smoke_detection_iot.csv, dataset id 2164),
+  https://www.datacastle.cn/dataset_description.html?type=dataset&id=2164
+- GitHub public datasets (MIT, redistributed here):
+  - Gabs313/A-Modular-Edge-IoT-based-Architecture-for-Smart-Public-Lighting-Infrastructure (MIT)
+  - chargeprice/open-ev-data (MIT, Copyright (c) 2019 Niklas Hösl; converted 293-record snapshot bundled locally as original repo is no longer publicly listed)
+- GitHub public dataset (CC BY-ND 4.0, NOT redistributed; benchmarked locally only):
+  - zhouhaoyi/ETDataset; cite Haoyi Zhou et al., "Informer: Beyond Efficient Transformer for
+    Long Sequence Time-Series Forecasting", AAAI 2021, arXiv:2012.07436
+- Full provenance and data licences: DATA_SOURCES.md; code licence: MIT (LICENSE);
+  datasets: CC BY 4.0 (attribution required).
+
+No real farm data, device credentials, database dumps or EMQX backups are included.
+
+Edge Lua encoder: LuatOS firmware provides built-in json/fastlz/crypto modules (not bundled). Cloud middleware uses MQTT via eclipse/paho.mqtt.golang (EPL-1.0/EPL-2.0).

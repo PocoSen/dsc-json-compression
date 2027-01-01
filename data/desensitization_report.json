@@ -1,0 +1,32 @@
+{
+  "method": "seeded format-preserving Feistel permutation (HMAC-SHA256 PRF, 6 rounds)",
+  "seed": 20270101,
+  "salt_sha256": "e6a1daf9356c21c9",
+  "keep_prefix": 8,
+  "fields": [
+    "iccid",
+    "imei",
+    "imsi"
+  ],
+  "rows": 346252,
+  "input_bytes": 30514307,
+  "output_bytes": 26937361,
+  "fields_stats": {
+    "iccid": {
+      "unique_originals": 1,
+      "unique_pseudonyms": 1,
+      "lengths": {
+        "20": 1
+      },
+      "kept_prefixes": {
+        "89860474": 1
+      },
+      "character_sets": {
+        "046789AGHPRSTUVYZ": 1
+      },
+      "pseudonym_examples": [
+        "89860474SGRYHAPZTUVT"
+      ]
+    }
+  }
+}

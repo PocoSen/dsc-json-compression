@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSC — 字典不用喂，设备自己会学 | 零训练自演化物联网 JSON 压缩框架</title>
+<meta name="description" content="DSC (Dictionary Substitution + Serialization + Compression)：零训练、零初始字典上线，字典随业务流量在线生长，8 槽版本环弹性同步。基于 IET EIBDCT 2025 论文持续演进的开源实现，MIT 许可。">
+<style>
+:root{
+  --bg:#070b16; --bg2:#0b1326; --panel:#0e1830; --panel2:#111f3d; --line:rgba(148,163,184,.16);
+  --txt:#f1f5f9; --muted:#94a3b8; --cyan:#22d3ee; --green:#34d399; --violet:#a78bfa; --amber:#fbbf24; --rose:#fb7185;
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+.grad-text{background:linear-gradient(92deg,#67e8f9 0%,#34d399 55%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:"JetBrains Mono","Fira Code",Consolas,monospace}
+section{padding:96px 0;position:relative}
+.grid-bg{position:fixed;inset:0;z-index:-2;background-image:linear-gradient(rgba(56,189,248,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.045) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 90% 65% at 50% 10%,#000 45%,transparent 100%)}
+.glow{position:fixed;width:760px;height:760px;border-radius:50%;filter:blur(130px);opacity:.16;z-index:-1;pointer-events:none}
+.glow.g1{background:#06b6d4;top:-260px;left:-180px}
+.glow.g2{background:#8b5cf6;top:40px;right:-240px}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);background:rgba(7,11,22,.78);border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:22px;letter-spacing:-.5px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#22d3ee,#34d399);display:grid;place-items:center;color:#04121f;font-weight:900;font-size:18px;box-shadow:0 0 24px rgba(34,211,238,.4)}
+.nav-links{display:flex;gap:26px;font-size:14.5px;color:var(--muted)}
+.nav-links a:hover{color:var(--cyan)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.lang-btn{background:rgba(148,163,184,.1);border:1px solid var(--line);color:var(--txt);padding:7px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.lang-btn:hover{border-color:var(--cyan)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid transparent;transition:transform .18s,box-shadow .18s,border-color .18s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(95deg,#22d3ee,#34d399);color:#04121f;box-shadow:0 8px 30px rgba(34,211,238,.28)}
+.btn-primary:hover{box-shadow:0 12px 38px rgba(34,211,238,.42)}
+.btn-ghost{background:rgba(148,163,184,.07);border-color:rgba(148,163,184,.28);color:var(--txt)}
+.btn-ghost:hover{border-color:var(--cyan)}
+.btn-sm{padding:8px 15px;font-size:13px;border-radius:10px}
+.btn-violet{background:linear-gradient(95deg,#8b5cf6,#c084fc);color:#120824}
+
+/* Hero */
+.hero{padding:92px 0 70px;display:grid;grid-template-columns:1.06fr 1fr;gap:48px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.3);color:#67e8f9;font-size:12.5px;font-weight:600;margin-bottom:24px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+h1{font-size:clamp(36px,4.6vw,60px);line-height:1.12;letter-spacing:-1.5px;font-weight:900;margin-bottom:22px}
+.hero-sub{font-size:18px;color:#cbd5e1;margin-bottom:14px;font-weight:500}
+.hero-desc{font-size:15.5px;color:var(--muted);margin-bottom:32px;max-width:560px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:32px}
+.trust-row{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.trust-row span b{color:#e2e8f0}
+
+/* Simulator card */
+.sim-card{background:linear-gradient(180deg,rgba(17,31,61,.92),rgba(11,19,38,.95));border:1px solid rgba(34,211,238,.25);border-radius:var(--radius);box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 60px rgba(34,211,238,.07);overflow:hidden}
+.sim-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(15,23,42,.65);font-size:12.5px}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block;background:#334155}
+.dots i:nth-child(1){background:#fb7185}.dots i:nth-child(2){background:#fbbf24}.dots i:nth-child(3){background:#34d399}
+.ver-badge{padding:3px 10px;border-radius:999px;background:rgba(52,211,153,.14);color:#6ee7b7;font-weight:700;border:1px solid rgba(52,211,153,.3)}
+.sim-body{padding:18px}
+.sim-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-box{background:rgba(2,6,23,.5);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.stat-box .label{font-size:11.5px;color:var(--muted)}
+.stat-box .val{font-size:22px;font-weight:800;color:#e2e8f0;margin-top:2px}
+.stat-box .val.cy{color:#67e8f9}.stat-box .val.gn{color:#6ee7b7}
+.stream-box{background:rgba(2,6,23,.72);border:1px solid var(--line);border-radius:12px;padding:12px;height:198px;overflow:hidden;display:flex;flex-direction:column;gap:8px;font-size:11.8px}
+.log-line{line-height:1.45;word-break:break-all;animation:fadeIn .3s ease}
+.log-line .tag-c{color:#67e8f9;font-weight:700}.log-line .tag-g{color:#6ee7b7;font-weight:700}.log-line .tag-y{color:#fcd34d;font-weight:700}.log-line .tag-m{color:#cbd5e1}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.sim-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ring-strip{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+.slot{width:33px;height:33px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(30,41,59,.8);color:var(--muted);border:1px solid var(--line);transition:.25s}
+.slot.active{background:rgba(52,211,153,.2);color:#6ee7b7;border-color:var(--green);box-shadow:0 0 14px rgba(52,211,153,.3)}
+.slot.reserved{border-style:dashed;opacity:.55}
+.ring-label{font-size:12px;color:var(--muted);margin-right:4px}
+
+/* Section headers */
+.sec-head{text-align:center;max-width:780px;margin:0 auto 56px}
+.kicker{color:var(--cyan);font-weight:800;font-size:13px;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.2;font-weight:900;letter-spacing:-1px;margin-bottom:16px}
+.sec-sub{color:var(--muted);font-size:16.5px}
+
+/* Metric band */
+.metrics-band{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:34px}
+.metric-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 20px;text-align:center;transition:.2s}
+.metric-card:hover{border-color:rgba(34,211,238,.4);transform:translateY(-3px)}
+.metric-num{font-size:38px;font-weight:900;line-height:1.1;margin-bottom:10px}
+.metric-lbl{font-size:14px;color:#e2e8f0;font-weight:600}
+.metric-sub{font-size:12px;color:var(--muted);margin-top:5px}
+
+/* Pain cards */
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px}
+.pain-card{border-top:3px solid var(--rose)}
+.sol-card{border-top:3px solid var(--green)}
+.card-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:18px;background:rgba(148,163,184,.1)}
+.card h3{font-size:19px;margin-bottom:10px}
+.card p{color:var(--muted);font-size:14.5px}
+.card .num-hint{margin-top:14px;font-size:13px;padding:9px 12px;border-radius:10px;background:rgba(2,6,23,.45);color:#cbd5e1}
+
+/* Two parts */
+.parts-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.part-card{background:linear-gradient(160deg,rgba(17,31,61,.95),rgba(13,21,42,.98));border:1px solid rgba(148,163,184,.22);border-radius:24px;padding:36px;position:relative;overflow:hidden}
+.part-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.part-card.part2::before{background:linear-gradient(90deg,var(--violet),var(--cyan))}
+.part-tag{font-size:12px;font-weight:800;letter-spacing:2px;color:var(--cyan);margin-bottom:10px}
+.part2 .part-tag{color:var(--violet)}
+.part-card h3{font-size:26px;margin-bottom:12px;letter-spacing:-.5px}
+.part-card p.desc{color:var(--muted);font-size:15px;margin-bottom:22px}
+.inst-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.inst-pill{padding:8px 13px;border-radius:11px;background:rgba(2,6,23,.6);border:1px solid var(--line);font-size:13px;font-weight:600}
+.inst-pill.star{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08);color:#67e8f9}
+.inst-pill span{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:5px}
+.feature-list{list-style:none;display:flex;flex-direction:column;gap:11px}
+.feature-list li{display:flex;gap:10px;font-size:14.2px;color:#cbd5e1;align-items:flex-start}
+.feature-list li::before{content:"✓";color:var(--green);font-weight:900;flex-shrink:0}
+.code-chip{display:inline-block;background:rgba(2,6,23,.65);border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:12.5px;color:#a5f3fc}
+
+/* Comparison table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:720px}
+th,td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:rgba(2,6,23,.5);color:#cbd5e1;font-weight:700;font-size:13.5px}
+tr:last-child td{border-bottom:none}
+td.col-cf{background:rgba(34,211,238,.06);color:#ecfeff;font-weight:600}
+th.col-cf{color:#67e8f9;background:rgba(34,211,238,.12)}
+
+/* Benchmark chart */
+.bench-layout{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.bar-row{margin-bottom:18px}
+.bar-label{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:7px;color:#cbd5e1}
+.bar-label b{color:#f1f5f9}
+.bar-track{height:14px;border-radius:999px;background:rgba(2,6,23,.7);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar-fill.cf{background:linear-gradient(90deg,#06b6d4,#34d399)}
+.bar-fill.other{background:linear-gradient(90deg,#475569,#64748b)}
+.bar-fill.zstd{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.honest-box{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.25);border-radius:var(--radius);padding:26px}
+.honest-box h4{color:#fcd34d;font-size:17px;margin-bottom:12px}
+.honest-box p{font-size:14.2px;color:#e2e8f0;margin-bottom:12px}
+.honest-box ul{padding-left:18px;color:var(--muted);font-size:13.8px;display:flex;flex-direction:column;gap:9px}
+
+/* Scenarios */
+.scen-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.scen{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 20px}
+.scen .emoji{font-size:28px;margin-bottom:12px;display:block}
+.scen h4{font-size:16.5px;margin-bottom:8px}
+.scen p{font-size:13.5px;color:var(--muted)}
+
+/* Quickstart */
+.qs-box{background:#040811;border:1px solid rgba(34,211,238,.25);border-radius:20px;overflow:hidden}
+.qs-head{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(15,23,42,.85);border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+.tabs{display:flex;gap:8px}
+.tab-btn{background:transparent;border:1px solid transparent;color:var(--muted);padding:7px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+.tab-btn.active{background:rgba(34,211,238,.12);color:#67e8f9;border-color:rgba(34,211,238,.3)}
+.copy-btn{background:rgba(148,163,184,.1);border:1px solid var(--line);color:#cbd5e1;padding:6px 13px;border-radius:8px;cursor:pointer;font-size:12px}
+.copy-btn:hover{border-color:var(--cyan);color:#67e8f9}
+pre{padding:24px;overflow-x:auto;font-size:13.8px;line-height:1.75;color:#e2e8f0}
+pre .c{color:#64748b}
+pre .g{color:#6ee7b7}
+pre .b{color:#67e8f9}
+
+/* FAQ */
+.faq-list{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::after{content:"+";color:var(--cyan);font-size:22px;font-weight:400}
+details[open] summary::after{content:"−"}
+details p{margin-top:12px;color:var(--muted);font-size:14.5px}
+
+/* CTA */
+.cta-banner{background:radial-gradient(circle at 50% 0%,rgba(34,211,238,.2),transparent 70%),linear-gradient(180deg,#0f1c36,#0a1224);border:1px solid rgba(34,211,238,.3);border-radius:28px;padding:64px 36px;text-align:center}
+footer{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--muted);font-size:13px;text-align:center}
+footer a{color:#67e8f9}
+.cite-box{max-width:840px;margin:20px auto 0;background:rgba(2,6,23,.6);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:12px;text-align:left;overflow-x:auto;color:#94a3b8}
+
+@media(max-width:960px){
+  .nav-links{display:none}
+  .hero{grid-template-columns:1fr;padding-top:52px}
+  .metrics-band{grid-template-columns:repeat(2,1fr)}
+  .cards-3{grid-template-columns:1fr}
+  .parts-grid{grid-template-columns:1fr}
+  .bench-layout{grid-template-columns:1fr}
+  .scen-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  .metrics-band{grid-template-columns:1fr 1fr;gap:10px}
+  .metric-num{font-size:30px}
+  .scen-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="brand"><span class="brand-mark">D</span>DSC <span class="mono" style="font-size:12px;color:var(--muted);font-weight:500">Compression</span></a>
+    <div class="nav-links">
+      <a href="#why" data-zh="核心创新" data-en="Innovation">核心创新</a>
+      <a href="#opensource" data-zh="系统组成" data-en="Architecture">系统组成</a>
+      <a href="#compare" data-zh="为什么选 CF" data-en="Why CF-DSC">为什么选 CF</a>
+      <a href="#bench" data-zh="实测数据" data-en="Benchmarks">实测数据</a>
+      <a href="#quickstart" data-zh="快速上手" data-en="Quickstart">快速上手</a>
+    </div>
+    <div class="nav-right">
+      <button class="lang-btn" id="langToggle">EN / 中文</button>
+      <a class="btn btn-primary btn-sm js-gh-link" href="https://github.com/PocoSen/dsc-json-compression" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.37 9.37 0 0 1 12 6.83c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+        GitHub Star
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container hero" id="top">
+  <div>
+    <div class="pill"><span class="dot"></span><span data-zh="基于 IET EIBDCT 2025 论文持续演进 · MIT 商用友好 · LuatOS 原生支持" data-en="Evolving beyond IET EIBDCT 2025 · MIT License · Native LuatOS">基于 IET EIBDCT 2025 论文持续演进 · MIT 商用友好 · LuatOS 原生支持</span></div>
+    <h1 data-zh-html="字典不用喂，<br><span class='grad-text'>设备自己会学。</span>" data-en-html="Stop training dictionaries.<br><span class='grad-text'>Let them evolve.</span>">字典不用喂，<br><span class="grad-text">设备自己会学。</span></h1>
+    <p class="hero-sub" data-zh="零训练 · 零初始字典上线 · 字典随业务在线生长 · 版本环弹性同步" data-en="Zero training · Zero initial dictionary · Online evolution · Version-ring resilience">零训练 · 零初始字典上线 · 字典随业务在线生长 · 版本环弹性同步</p>
+    <p class="hero-desc" data-zh="还在离线攒样本训 Zstd 字典、逐台对字节、怕业务加字段把解压搞崩？DSC 把键替换、CBOR 序列化与轻量压缩装进云边协同闭环：设备空字典开机即压，新字段原样混排不丢包，云端边解码边统计键频、按需精准下发新字典。" data-en="Tired of collecting training corpora, pushing 8 KB Zstd dictionaries byte-for-byte to every fleet device, and praying schema changes never break decompression? DSC unites key substitution, CBOR and lightweight compression in a closed-loop cloud-edge system: devices compress from an empty dictionary on day one, new fields coexist as strings without loss, and the cloud counts keys live to heal dictionaries on demand.">还在离线攒样本训 Zstd 字典、逐台对字节、怕业务加字段把解压搞崩？DSC 把键替换、CBOR 序列化与轻量压缩装进云边协同闭环：设备空字典开机即压，新字段原样混排不丢包，云端边解码边统计键频、按需精准下发新字典。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary js-gh-link" href="https://github.com/PocoSen/dsc-json-compression" target="_blank" rel="noopener" data-zh="★ GitHub 免费获取源码" data-en="★ Get the Source on GitHub">★ GitHub 免费获取源码</a>
+      <a class="btn btn-ghost" href="#quickstart" data-zh="3 分钟跑通 Demo →" data-en="Run the Demo in 3 min →">3 分钟跑通 Demo →</a>
+      <a class="btn btn-ghost" href="https://doi.org/10.1049/icp.2025.2750" target="_blank" rel="noopener">DOI ↗</a>
+    </div>
+    <div class="trust-row">
+      <span><b data-zh="完整论文数据" data-en="Full Paper Dataset">完整论文数据</b> 346,252 <span data-zh="条随仓附带" data-en="rows bundled">条随仓附带</span></span>
+      <span><b data-zh="11 种" data-en="11">11 种</b> <span data-zh="可插拔压缩实例" data-en="pluggable instances">可插拔压缩实例</span></span>
+      <span><b>Go + Lua</b> <span data-zh="云边双端源码" data-en="cloud & edge source">云边双端源码</span></span>
+    </div>
+  </div>
+
+  <!-- Live interactive simulator -->
+  <div class="sim-card" id="simCard">
+    <div class="sim-head">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <span class="mono" style="color:var(--muted)">CF-DSC · Live Cloud-Edge Simulation</span>
+      <span class="ver-badge mono" id="verBadge">v1</span>
+    </div>
+    <div class="sim-body">
+      <div class="sim-stats">
+        <div class="stat-box"><div class="label" data-zh="空间节省率 (实测)" data-en="Space Saving (live)">空间节省率 (实测)</div><div class="val cy mono" id="simSaving">61.8%</div></div>
+        <div class="stat-box"><div class="label" data-zh="字典覆盖键数" data-en="Dictionary Keys">字典覆盖键数</div><div class="val gn mono" id="simKeys">4</div></div>
+        <div class="stat-box"><div class="label" data-zh="未映射新键混排" data-en="Unmapped Passing">未映射新键混排</div><div class="val mono" id="simUnmapped" style="color:var(--amber)">0</div></div>
+      </div>
+      <div class="stream-box" id="simStream"></div>
+      <div class="sim-actions">
+        <button class="btn btn-ghost btn-sm" id="btnInject" data-zh="+ 模拟业务新增字段" data-en="+ Inject New Field">+ 模拟业务新增字段</button>
+        <button class="btn btn-primary btn-sm" id="btnEvolve" data-zh="⟳ 触发字典演化 (FLWS)" data-en="⟳ Evolve Dictionary (FLWS)">⟳ 触发字典演化 (FLWS)</button>
+        <button class="btn btn-ghost btn-sm" id="btnPause" data-zh="暂停" data-en="Pause">暂停</button>
+      </div>
+      <div class="ring-strip" id="ringStrip">
+        <span class="ring-label" data-zh="版本环" data-en="Ring">版本环</span>
+        <div class="slot reserved">0</div>
+        <div class="slot active">1</div><div class="slot">2</div><div class="slot">3</div><div class="slot">4</div><div class="slot">5</div><div class="slot">6</div><div class="slot">7</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metrics band -->
+<div class="container">
+  <div class="metrics-band">
+    <div class="metric-card"><div class="metric-num grad-text">0</div><div class="metric-lbl" data-zh="离线训练样本要求" data-en="Offline training needed">离线训练样本要求</div><div class="metric-sub" data-zh="开机第一秒就能压缩" data-en="Compress from second one">开机第一秒就能压缩</div></div>
+    <div class="metric-card"><div class="metric-num grad-text">0 B</div><div class="metric-lbl" data-zh="初始字典下发量" data-en="Initial dictionary payload">初始字典下发量</div><div class="metric-sub" data-zh="0 号保留空字典起步" data-en="Reserved slot-0 empty table">0 号保留空字典起步</div></div>
+    <div class="metric-card"><div class="metric-num grad-text">64.05%</div><div class="metric-lbl" data-zh="论文域空间节省" data-en="Paper Dataset Saving">论文域空间节省</div><div class="metric-sub">Ratio 2.78 · CF-DSC</div></div>
+    <div class="metric-card"><div class="metric-num grad-text">2.78×</div><div class="metric-lbl" data-zh="微短报文压缩比" data-en="Tiny Payload Ratio">微短报文压缩比</div><div class="metric-sub" data-zh="平均仅 76.80 B/条" data-en="Avg. just 76.80 B/msg">平均仅 76.80 B/条</div></div>
+    <div class="metric-card"><div class="metric-num grad-text">8 槽</div><div class="metric-lbl" data-zh="环形版本字典缓存" data-en="Version-ring Slots">环形版本字典缓存</div><div class="metric-sub" data-zh="在途旧帧照常可解" data-en="In-flight old frames decode">在途旧帧照常可解</div></div>
+  </div>
+</div>
+
+<!-- Pain vs Solution -->
+<section id="why">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" data-zh="WHY DSC · 为什么需要新范式" data-en="WHY DSC · A Different Paradigm">WHY DSC · 为什么需要新范式</div>
+      <h2 data-zh-html="压缩率不是唯一成本，<span class='grad-text'>字典运维才是隐形成本</span>" data-en-html="Compression ratio is one cost.<br><span class='grad-text'>Dictionary ops is the hidden tax.</span>">压缩率不是唯一成本，<span class="grad-text">字典运维才是隐形成本</span></h2>
+      <p class="sec-sub" data-zh="面向 4G Cat.1 按流量计费、设备 MCU 资源拮据、字段随时迭代的物联网真实现场。" data-en="Built for metered 4G Cat.1 links, constrained MCUs, and schemas that change in production.">面向 4G Cat.1 按流量计费、设备 MCU 资源拮据、字段随时迭代的物联网真实现场。</p>
+    </div>
+    <div class="cards-3">
+      <div class="card pain-card">
+        <div class="card-icon">⏳</div>
+        <h3 data-zh="传统 Zstd 字典：重运维" data-en="Zstd Dictionaries: Heavy Ops">传统 Zstd 字典：重运维</h3>
+        <p data-zh="先攒训练集、离线训出 8 KB 字节级统计模型，压缩端与解压端必须逐字节一致。业务字段一变就要重训重发，字典错位直接解压报错。" data-en="Collect samples offline, train an 8 KB byte-level model, and keep both ends byte-for-byte identical. Schema drift means retraining and fleet-wide redistribution — or decompression failures.">先攒训练集、离线训出 8 KB 字节级统计模型，压缩端与解压端必须逐字节一致。业务字段一变就要重训重发，字典错位直接解压报错。</p>
+        <div class="num-hint" data-zh="错域字典实测 42.84%，比不用字典（48.04%）还糟糕！" data-en="Off-domain dict drops to 42.84% — worse than NO dictionary (48.04%)!">错域字典实测 42.84%，比不用字典（48.04%）还糟糕！</div>
+      </div>
+      <div class="card pain-card">
+        <div class="card-icon">🧊</div>
+        <h3 data-zh="静态键映射表：一僵化就过时" data-en="Static Key Maps: Rigid & Stale">静态键映射表：一僵化就过时</h3>
+        <p data-zh="手写 key 表确实省事，但只能覆盖出厂那一刻的字段。后来加了传感器、业务升级了新字段，新键名就只能白白占流量。" data-en="Hand-written key maps work for day-one fields only. Add a new sensor or payload field later, and unmapped names eat your metered bandwidth.">手写 key 表确实省事，但只能覆盖出厂那一刻的字段。后来加了传感器、业务升级了新字段，新键名就只能白白占流量。</p>
+        <div class="num-hint" data-zh="传统裸压缩器在 76.8B 报文上仅省 21%～23%，LZ4 甚至负压缩 -4.63%" data-en="Raw compressors save only 21–23% on 76.8B packets; LZ4 even inflates by -4.63%">传统裸压缩器在 76.8B 报文上仅省 21%～23%，LZ4 甚至负压缩 -4.63%</div>
+      </div>
+      <div class="card sol-card">
+        <div class="card-icon">🌱</div>
+        <h3 data-zh="DSC 动态字典：与业务一起进化" data-en="DSC Dynamic Dictionary: Grows With You">DSC 动态字典：与业务一起进化</h3>
+        <p data-zh="0 号空表起步 → CBOR 允许整数键与字符串键同帧混排 → 云端 CountTable 实时统计键频、遇到未编码新键主动给该设备补发字典 → 1–7 版本环平滑轮换。" data-en="Slot-0 empty table bootstrap -> integer and string keys coexist in one CBOR frame -> cloud CountTable tracks key frequencies live and pushes targeted dictionaries for unmapped keys -> versions 1-7 rotate smoothly.">0 号空表起步 → CBOR 允许整数键与字符串键同帧混排 → 云端 CountTable 实时统计键频、遇到未编码新键主动给该设备补发字典 → 1–7 版本环平滑轮换。</p>
+        <div class="num-hint" style="color:#6ee7b7" data-zh="字典不齐不丢数据、升级不中断业务、旧版本设备不掉线" data-en="No dropped keys. Zero-downtime upgrades. Zero orphaned devices.">字典不齐不丢数据、升级不中断业务、旧版本设备不掉线</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Two open-source parts -->
+<section id="opensource" style="background:linear-gradient(180deg,transparent,rgba(14,24,48,.55),transparent)">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" data-zh="ARCHITECTURE · 核心组成" data-en="ARCHITECTURE · CORE MODULES">ARCHITECTURE · 核心组成</div>
+      <h2 data-zh="不只是算法，更是整套云边软件系统" data-en="Not just an algorithm — the full cloud-edge stack">不只是算法，更是整套云边软件系统</h2>
+      <p class="sec-sub" data-zh="算法库可以自由拼装适配场景，软件框架让字典在云边之间自动流转。两部分代码全部 MIT 开源。" data-en="A composable algorithm library plus the software framework that moves dictionaries between cloud and edge. Both MIT licensed.">算法库可以自由拼装适配场景，软件框架让字典在云边之间自动流转。两部分代码全部 MIT 开源。</p>
+    </div>
+    <div class="parts-grid">
+      <div class="part-card">
+        <div class="part-tag">PART 01 · ALGORITHM FRAMEWORK</div>
+        <h3 data-zh="DSC 压缩框架与 11 个算法实例" data-en="DSC Compression Framework & 11 Instances">DSC 压缩框架与 11 个算法实例</h3>
+        <p class="desc" data-zh="把压缩拆成三个标准 Go 接口：D（键替换 DictSubstitution）+ S（序列化 Serialization）+ C（压缩 Compression）。自由组合即得新模型，11 个现成实例开箱即用、全部带单元测试。" data-en="Three pluggable Go interfaces: D (DictSubstitution) + S (Serialization) + C (Compression). Mix and match to create new models — all 11 bundled instances compile cleanly with unit tests.">把压缩拆成三个标准 Go 接口：D（键替换 DictSubstitution）+ S（序列化 Serialization）+ C（压缩 Compression）。自由组合即得新模型，11 个现成实例开箱即用、全部带单元测试。</p>
+        <div class="inst-row">
+          <div class="inst-pill star">CF-DSC<span>CBOR+FastLZ</span></div>
+          <div class="inst-pill star">CS-DSC<span>CBOR+Snappy</span></div>
+          <div class="inst-pill">CZ-DSC<span>CBOR+Zstd</span></div>
+          <div class="inst-pill">CLH-DSC<span>LZ4HC</span></div>
+          <div class="inst-pill">CL-DSC<span>LZ4</span></div>
+          <div class="inst-pill">CM-DSC<span>zlib</span></div>
+          <div class="inst-pill">MF / MS / MLH / MM / ML<span>MessagePack 系</span></div>
+        </div>
+        <ul class="feature-list">
+          <li data-zh="核心接口组合器：model/dsc_model.go，替换任意一级即插即用" data-en="Composition core: model/dsc_model.go — swap any stage plug-and-play">核心接口组合器：<span class="code-chip">model/dsc_model.go</span>，替换任意一级即插即用</li>
+          <li data-zh="CF-DSC 旗舰默认：云边只需同步键名→整数映射表，不用养统计字典" data-en="CF-DSC flagship: sync only key-to-int maps — zero statistical dictionaries">CF-DSC 旗舰默认：云边只需同步键名→整数映射表，不用养统计字典</li>
+          <li data-zh="逐条 JSONL 基准工具 harness/：逐行压缩、逐行解压、逐条往返校验" data-en="Per-record JSONL harness: compress, decompress and verify every single line">逐条 JSONL 基准工具 harness/：逐行压缩、逐行解压、逐条往返校验</li>
+        </ul>
+      </div>
+      <div class="part-card part2">
+        <div class="part-tag">PART 02 · SOFTWARE FRAMEWORK</div>
+        <h3 data-zh="字典生成、演化与云边同步系统" data-en="Dictionary Lifecycle & Sync System">字典生成、演化与云边同步系统</h3>
+        <p class="desc" data-zh="从键频统计、FLWS 权重导出、遗传算法寻优，到云端字典槽位管理、版本回查解码、MQTT 精准下发与边缘 LuatOS 编码器，完整闭环。" data-en="Key-frequency counting, FLWS weighted export, genetic weight search, cloud slot-table management, version-aware decoding, targeted MQTT delivery, and a LuatOS edge encoder — the full loop.">从键频统计、FLWS 权重导出、遗传算法寻优，到云端字典槽位管理、版本回查解码、MQTT 精准下发与边缘 LuatOS 编码器，完整闭环。</p>
+        <div class="inst-row">
+          <div class="inst-pill star" style="border-color:rgba(167,139,250,.4);color:#c4b5fd;background:rgba(167,139,250,.08)">CountTable<span>键频实时统计</span></div>
+          <div class="inst-pill">FLWS Export<span>权重 w ∈ [0,1]</span></div>
+          <div class="inst-pill">TableGroup<span>8 槽环形字典</span></div>
+          <div class="inst-pill">MQTT Push<span>/dsc/d/&lt;id&gt;</span></div>
+          <div class="inst-pill">LuatOS Lua<span>轻量边缘端</span></div>
+        </div>
+        <ul class="feature-list">
+          <li data-zh="云端 Gin 中间件：对接 EMQX Webhook（/emqx/report），解压后自动 HTTP 转发或 MQTT 重发布" data-en="Cloud Gin middleware: EMQX webhook (/emqx/report), auto HTTP forward or MQTT republish">云端 Gin 中间件：对接 EMQX Webhook（<span class="code-chip">/emqx/report</span>），解压后自动 HTTP 转发或 MQTT 重发布</li>
+          <li data-zh="在线字典控制 REST API：GET /dict/key、GET /dict/count、PUT /dict/update/:w" data-en="Live dictionary REST API: GET /dict/key, GET /dict/count, PUT /dict/update/:w">在线字典控制 REST API：<span class="code-chip">GET /dict/key</span>、<span class="code-chip">GET /dict/count</span>、<span class="code-chip">PUT /dict/update/:w</span></li>
+          <li data-zh="自愈式按需补发：检测到未编码新键或版本异常，自动只给目标设备推送新表" data-en="Self-healing on-demand push: unmapped keys or version misses trigger targeted delivery">自愈式按需补发：检测到未编码新键或版本异常，自动只给目标设备推送新表</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comparison CF vs CZ -->
+<section id="compare">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" data-zh="HONEST POSITIONING · 旗帜鲜明的定位" data-en="HONEST POSITIONING">HONEST POSITIONING · 旗帜鲜明的定位</div>
+      <h2 data-zh="CF-DSC 与 CZ-DSC：把选择权交给你" data-en="CF-DSC vs CZ-DSC: You Choose the Trade-off">CF-DSC 与 CZ-DSC：把选择权交给你</h2>
+      <p class="sec-sub" data-zh="我们把 Zstd 接进了框架（CZ-DSC）做极致探索，也用真实数据告诉你为什么默认旗舰依然是 CF-DSC。" data-en="We integrated Zstd into the framework (CZ-DSC) to explore the ceiling — and used real experiments to show why CF-DSC remains the flagship.">我们把 Zstd 接进了框架（CZ-DSC）做极致探索，也用真实数据告诉你为什么默认旗舰依然是 CF-DSC。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-zh="对比维度" data-en="Dimension">对比维度</th>
+            <th class="col-cf" data-zh="CF-DSC（旗舰推荐）" data-en="CF-DSC (Flagship)">CF-DSC（旗舰推荐）</th>
+            <th data-zh="CZ-DSC（扩展探索）" data-en="CZ-DSC (Exploratory)">CZ-DSC（扩展探索）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td data-zh="管线组合" data-en="Pipeline">管线组合</td><td class="col-cf">Key 替换 + CBOR + FastLZ</td><td>Key 替换 + CBOR + Zstd</td></tr>
+          <tr><td data-zh="冷启动条件" data-en="Cold start">冷启动条件</td><td class="col-cf" data-zh="0 号空表即跑，零离线训练" data-en="Slot-0 empty table, zero offline training">0 号空表即跑，零离线训练</td><td data-zh="无字典仅 48.04%（留出集）" data-en="48.04% without Zstd dict (holdout)">无字典仅 48.04%（留出集）</td></tr>
+          <tr><td data-zh="同步负担" data-en="Sync burden">同步负担</td><td class="col-cf" data-zh="仅键名映射（几百字节级、不依赖取值）" data-en="Key map only (tiny, schema-bound)">仅键名映射（几百字节级、不依赖取值）</td><td data-zh="键表 + 8 KB 字节级统计字典" data-en="Key map + 8 KB byte-level statistical dict">键表 + 8 KB 字节级统计字典</td></tr>
+          <tr><td data-zh="字典不匹配容错" data-en="Mismatch tolerance">字典不匹配容错</td><td class="col-cf" data-zh="8 槽版本回查 + 新键字符串原样混排" data-en="8-slot history lookup + raw string keys">8 槽版本回查 + 新键字符串原样混排</td><td data-zh="Zstd 字典须逐字节一致" data-en="Byte-identical Zstd dict required">Zstd 字典须逐字节一致</td></tr>
+          <tr><td data-zh="同赛道压缩率（均不养 Zstd 字典）" data-en="Same-track ratio (no Zstd dict)">同赛道压缩率（均不养 Zstd 字典）</td><td class="col-cf" data-zh="6/6 全胜（留出集 64.06% vs 48.04%）" data-en="6/6 wins (64.06% vs 48.04% holdout)">6/6 全胜（留出集 64.06% vs 48.04%）</td><td data-zh="短报文域全面落后 1.40～16.02 pp" data-en="Trails by 1.40–16.02 pp on short payloads">短报文域全面落后 1.40～16.02 pp</td></tr>
+          <tr><td data-zh="异赛道极限（允许 CZ 养本域 8 KB 字典）" data-en="Different track (per-domain Zstd dict)">异赛道极限（允许 CZ 养本域 8 KB 字典）</td><td class="col-cf" data-zh="论文超短域仍打平（差 0.12 pp）" data-en="Matches on ultra-short domain (+0.12 pp gap)">论文超短域仍打平（差 0.12 pp）</td><td data-zh="长报文跨行业可高 8.26～28.11 pp（需逐域训字典）" data-en="+8.26 to +28.11 pp on long cross-domain data (per-domain training)">长报文跨行业可高 8.26～28.11 pp（需逐域训字典）</td></tr>
+          <tr><td data-zh="一句话建议" data-en="Bottom line">一句话建议</td><td class="col-cf" data-zh="海量设备、字段常变、不想养字典选它" data-en="Pick for massive fleets, evolving schemas & zero dict ops">海量设备、字段常变、不想养字典选它</td><td data-zh="报文长且稳定、愿意逐域养字典时选用" data-en="Pick for long stationary data with dedicated dict ops">报文长且稳定、愿意逐域养字典时选用</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Benchmarks -->
+<section id="bench" style="background:linear-gradient(180deg,transparent,rgba(14,24,48,.55),transparent)">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" data-zh="VERIFIED NUMBERS · 逐条往返校验" data-en="VERIFIED NUMBERS · ROUND-TRIP TESTED">VERIFIED NUMBERS · 逐条往返校验</div>
+      <h2 data-zh="用真实数据说话，也敢说真话" data-en="Real benchmarks. Zero cherry-picking.">用真实数据说话，也敢说真话</h2>
+      <p class="sec-sub" data-zh="论文脱敏全量集 346,252 条（平均 76.80 B）：按 JSONL 逐行读取、逐条压缩、逐条解压校验。19 数据集 × 7 方法 133 组结果随仓公布。" data-en="Paper desensitized dataset (346,252 messages, avg 76.80 B): line-by-line JSONL, per-message compression and verification. All 133 runs (19 datasets × 7 methods) published in repo.">论文脱敏全量集 346,252 条（平均 76.80 B）：按 JSONL 逐行读取、逐条压缩、逐条解压校验。19 数据集 × 7 方法 133 组结果随仓公布。</p>
+    </div>
+    <div class="bench-layout">
+      <div class="chart-card">
+        <div style="font-size:14px;color:var(--muted);margin-bottom:22px" data-zh="空间节省率 SpaSaving（%，越高越好） · 论文脱敏全量集" data-en="Space Saving % (higher is better) · Full Paper Set">空间节省率 SpaSaving（%，越高越好） · 论文脱敏全量集</div>
+        <div class="bar-row"><div class="bar-label"><span data-zh="CF-DSC（旗舰，仅键表）" data-en="CF-DSC (Flagship, key map only)">CF-DSC（旗舰，仅键表）</span><b>64.05% · Ratio 2.78</b></div><div class="bar-track"><div class="bar-fill cf" data-w="96.1%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>CS-DSC（Snappy + key 表）</span><b>62.31% · Ratio 2.65</b></div><div class="bar-track"><div class="bar-fill cf" style="opacity:.7" data-w="93.5%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>CZ-DSC（Zstd，不养统计字典）</span><b>48.04%*</b></div><div class="bar-track"><div class="bar-fill other" data-w="72.1%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Zstd（论文原 7 KB 字典）</span><b>33.36% · Ratio 1.50</b></div><div class="bar-track"><div class="bar-fill zstd" data-w="50.1%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Zstd（本域新训 8 KB 字典，需额外同步）⚠</span><b>66.18%</b></div><div class="bar-track"><div class="bar-fill zstd" data-w="99.3%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>LZ4HC（直接压 JSON）</span><b>23.56%</b></div><div class="bar-track"><div class="bar-fill other" data-w="35.4%"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Snappy / FastLZ（直接压 JSON）</span><b>23.13% / 21.77%</b></div><div class="bar-track"><div class="bar-fill other" data-w="32.7%"></div></div></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:16px" data-zh="* CZ-DSC 48.04% 为严格留出测试集（69,251 条）无字典实测；CF-DSC 同留出集为 64.06%。带 ⚠ 的 Zstd 字典需离线攒样本训练并双端逐字节同步。" data-en="* CZ-DSC 48.04% is on the strict 69,251-row holdout (CF-DSC: 64.06% on the same holdout). Zstd dict marked ⚠ requires offline training and byte-identical sync.">* CZ-DSC 48.04% 为严格留出测试集（69,251 条）无字典实测；CF-DSC 同留出集为 64.06%。带 ⚠ 的 Zstd 字典需离线攒样本训练并双端逐字节同步。</p>
+      </div>
+      <div class="honest-box">
+        <h4 data-zh="🎯 核心价值：省去离线字典运维成本" data-en="🎯 Core trade-off: zero dictionary ops">🎯 核心价值：省去离线字典运维成本</h4>
+        <p data-zh="是的，如果你愿意为每个行业单独离线训一个 8 KB Zstd 字典，并在所有终端和云端保持字节级一致，Zstd 在部分行业能压得更小。" data-en="Yes — if you are willing to train an 8 KB Zstd dictionary per domain offline and keep every device byte-for-byte in sync, Zstd can beat CF-DSC on some industries.">是的，如果你愿意为每个行业单独离线训一个 8 KB Zstd 字典，并在所有终端和云端保持字节级一致，Zstd 在部分行业能压得更小。</p>
+        <ul>
+          <li data-zh="19 集对比带字典 Zstd：CF-DSC 10 胜 9 负，平均高 7.04 个百分点；路灯遥测 66.82% vs 55.06%。" data-en="Across 19 datasets vs Zstd-with-dict: CF-DSC wins 10, loses 9 (+7.04 pp avg). Smart streetlights: 66.82% vs 55.06%.">19 集对比带字典 Zstd：CF-DSC 10 胜 9 负，平均高 7.04 个百分点；路灯遥测 66.82% vs 55.06%。</li>
+          <li data-zh="在智能电表（−13.60 pp）、车联网等长报文行业，CF-DSC 不占优势——数据全部公开在 README。" data-en="On long-payload domains like smart meters (−13.60 pp), CF-DSC trails — we publish this openly in README.">在智能电表（−13.60 pp）、车联网等长报文行业，CF-DSC 不占优势——数据全部公开在 README。</li>
+          <li data-zh="但 CF-DSC 把“训字典、发字典、对版本、怕错域”这整套运维动作从你的工作里删掉了。" data-en="But CF-DSC deletes the entire workflow of training dictionaries, shipping them, aligning versions and fearing domain shift.">但 CF-DSC 把“训字典、发字典、对版本、怕错域”这整套运维动作从你的工作里删掉了。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Scenarios -->
+    <div style="margin-top:64px">
+      <div class="sec-head" style="margin-bottom:32px"><h2 style="font-size:28px" data-zh="为这些真实物联网现场而生" data-en="Built for Real-World IoT Deployments">为这些真实物联网现场而生</h2></div>
+      <div class="scen-grid">
+        <div class="scen"><span class="emoji">🦆</span><h4 data-zh="智慧畜牧 / 环境棚控" data-en="Smart Farming / Barn Control">智慧畜牧 / 环境棚控</h4><p data-zh="论文原型场景：4G DTU 定时上报温湿度、风机、幕帘状态，平均 76.8 B 微报文流量立竿见影。" data-en="Paper's reference scenario: 4G DTU reporting temp, fans & curtains on metered links — 76.8 B avg payloads.">论文原型场景：4G DTU 定时上报温湿度、风机、幕帘状态，平均 76.8 B 微报文流量立竿见影。</p></div>
+        <div class="scen"><span class="emoji">📡</span><h4 data-zh="Cat.1 模组 / LuatOS 设备" data-en="Cat.1 Modules / LuatOS">Cat.1 模组 / LuatOS 设备</h4><p data-zh="原生 Lua 编码器直接嵌入合宙等模组固件，无需离线训字典即可在弱网流量套餐下跑起来。" data-en="Drop-in Lua encoder for LuatOS modules — no offline corpus needed on constrained cellular plans.">原生 Lua 编码器直接嵌入合宙等模组固件，无需离线训字典即可在弱网流量套餐下跑起来。</p></div>
+        <div class="scen"><span class="emoji">🏙️</span><h4 data-zh="智慧路灯 / 市政遥测" data-en="Smart Streetlights / City IoT">智慧路灯 / 市政遥测</h4><p data-zh="真实 GitHub MIT 路灯数据集实测 CF-DSC 66.82%（Ratio 3.01），大幅领先同域 8 KB 字典 Zstd。" data-en="On real MIT streetlight telemetry, CF-DSC hits 66.82% (Ratio 3.01) — crushing 8 KB-dict Zstd.">真实 GitHub MIT 路灯数据集实测 CF-DSC 66.82%（Ratio 3.01），大幅领先同域 8 KB 字典 Zstd。</p></div>
+        <div class="scen"><span class="emoji">🔄</span><h4 data-zh="多版本灰度设备 fleet" data-en="Multi-Version Fleets">多版本灰度设备 fleet</h4><p data-zh="新旧固件设备长期共存，版本环让旧帧与新帧在同一条管道里各用各的字典安全解码。" data-en="Mixed firmware versions coexisting on the same pipe — old and new frames decode via version ring.">新旧固件设备长期共存，版本环让旧帧与新帧在同一条管道里各用各的字典安全解码。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quickstart -->
+<section id="quickstart">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker" data-zh="GET STARTED IN MINUTES" data-en="GET STARTED IN MINUTES">GET STARTED IN MINUTES</div>
+      <h2 data-zh="代码已经备好，3 分钟见真章" data-en="Code is ready. See it in 3 minutes.">代码已经备好，3 分钟见真章</h2>
+      <p class="sec-sub" data-zh="自带 34.6 万条脱敏论文数据（压缩后仅 134 KB），clone 下来立刻复现论文指标，无需先找数据集。" data-en="Full 346k desensitized paper dataset bundled (just 134 KB compressed). Clone and reproduce headline numbers immediately.">自带 34.6 万条脱敏论文数据（压缩后仅 134 KB），clone 下来立刻复现论文指标，无需先找数据集。</p>
+    </div>
+    <div class="qs-box">
+      <div class="qs-head">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="benchTab" data-zh="① 跑通基准测试 (Go)" data-en="① Run Benchmarks (Go)">① 跑通基准测试 (Go)</button>
+          <button class="tab-btn" data-tab="mwTab" data-zh="② 云端中间件与字典 API" data-en="② Cloud Middleware API">② 云端中间件与字典 API</button>
+          <button class="tab-btn" data-tab="genTab" data-zh="③ 生成多行业数据集 (Python)" data-en="③ Generate Datasets (Python)">③ 生成多行业数据集 (Python)</button>
+        </div>
+        <button class="copy-btn" id="copyBtn" data-zh="复制命令" data-en="Copy">复制命令</button>
+      </div>
+      <pre class="mono" id="benchTab"><span class="c"># Clone the MIT-licensed repository (replace with your repo URL)</span>
+git clone https://github.com/PocoSen/dsc-json-compression.git
+cd dsc-json-compression
+
+<span class="c"># Run unit tests across all 11 algorithm instances</span>
+go test ./...
+
+<span class="c"># Build the per-record JSONL benchmark harness</span>
+go build -o harness/harness ./harness   <span class="c"># Windows: -o harness/harness.exe</span>
+
+<span class="c"># 1,000-row smoke test</span>
+./harness/harness -ds data/sample_1k.jsonl -method cf_dsc
+
+<span class="c"># Full 346,252-row desensitized paper dataset</span>
+<span class="g">./harness/harness -ds data/paper_dataset_346k_desensitized.jsonl.gz -method cf_dsc</span>
+<span class="c"># -> RESULT cf_dsc n=346252 SpaSaving=64.05% Ratio=2.78 verified=true</span></pre>
+      <pre class="mono" id="mwTab" style="display:none"><span class="c"># Cloud middleware (standalone module DSC_Middleware_Core, Go >= 1.23)</span>
+cd decoder-go
+cp config.example.yaml config.yaml
+go build ./... &amp;&amp; go test ./...
+<span class="c"># Optionally run against a local MQTT/EMQX broker (config.yaml mqtt.host)</span>
+go run .
+
+<span class="c"># Live dictionary control REST endpoints (Gin server on cfg.system.addr):</span>
+<span class="b">POST /emqx/report</span>          <span class="c"># EMQX webhook receives compressed frames</span>
+<span class="b">GET  /dict/key</span>             <span class="c"># Inspect current TableGroup dictionary</span>
+<span class="b">GET  /dict/count</span>           <span class="c"># Inspect live CountTable key frequencies</span>
+<span class="b">PUT  /dict/update/0.5</span>       <span class="c"># Generate next FLWS dictionary &amp; rotate slot 1-7</span>
+<span class="c"># Devices subscribe to /dsc/d/&lt;client_id&gt; to receive {version, checksum, dict}</span></pre>
+      <pre class="mono" id="genTab" style="display:none"><span class="c"># Python 3.10+ with zstandard</span>
+pip install zstandard
+
+<span class="c"># Generate 50 MB (or 75 / 100 / 500 MB) paper-domain synthetic data</span>
+python scripts/gen_datasets.py --profile paper --target-mb 50 \
+    --out data/benchmark/paper_50m.jsonl.gz
+
+<span class="c"># Generate industry datasets: smart_meter, vehicle, env, plc, wearable, smart_home</span>
+python scripts/gen_datasets.py --profile smart_meter --target-mb 50 \
+    --out data/benchmark/smart_meter_50m.jsonl.gz
+
+<span class="c"># Run 7-method benchmark matrix with per-domain 8 KB Zstd dictionaries</span>
+python scripts/run_benchmarks.py --workers 6</pre>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section style="padding-top:0">
+  <div class="container">
+    <div class="sec-head"><h2 style="font-size:30px" data-zh="你可能想问的 4 个问题" data-en="Four Questions You May Ask">你可能想问的 4 个问题</h2></div>
+    <div class="faq-list">
+      <details open>
+        <summary data-zh="设备刚开机一张字典都没有，新字段多的时候岂不是压不动？" data-en="If devices boot with an empty dictionary, does compression fail when there are new keys?">设备刚开机一张字典都没有，新字段多的时候岂不是压不动？</summary>
+        <p data-zh="完全不会。空字典时 CF-DSC 退化为「CBOR 序列化 + FastLZ 压缩」，在 346,252 条论文数据集上冷启动阶段即可实现 27.68% 的空间节省（已优于直接用 FastLZ 的 21.77% 和 Snappy 的 23.13%）；随着键表覆盖高频键，空间节省率自然爬升至 64.05%。而且字典里暂时没有的键会以字符串形式在 CBOR map 里与整数键混排，任何字段都不会丢。" data-en="Not at all. With an empty slot-0 dictionary, CF-DSC runs as CBOR + FastLZ, already achieving 27.68% space saving across all 346,252 paper messages (beating raw FastLZ at 21.77% and Snappy at 23.13%). As the key map populates, savings climb smoothly to 64.05%. Unmapped keys coexist as CBOR string keys alongside integer IDs — no field is ever dropped.">完全不会。空字典时 CF-DSC 退化为「CBOR 序列化 + FastLZ 压缩」，在 346,252 条论文数据集上冷启动阶段即可实现 27.68% 的空间节省（已优于直接用 FastLZ 的 21.77% 和 Snappy 的 23.13%）；随着键表覆盖高频键，空间节省率自然爬升至 64.05%。而且字典里暂时没有的键会以字符串形式在 CBOR map 里与整数键混排，任何字段都不会丢。</p>
+      </details>
+      <details>
+        <summary data-zh="新版本字典推送出去，还没收到推送的设备不就全乱了吗？" data-en="What happens to devices that miss a new dictionary push?">新版本字典推送出去，还没收到推送的设备不就全乱了吗？</summary>
+        <p data-zh="这正是版本环设计的核心。云端保留 8 个槽位（0 号空表保留，1–7 环形复用），设备帧头自带 3 bit 版本号，云端 frame.Parse 按帧头版本回查当时的键表和 checkSum 来解码。旧设备继续用旧版本号发包完全没问题；新键触发云端按需给单台设备补发，无需全网同时升级。" data-en="That is exactly what the version ring solves. The cloud keeps 8 slots (0 reserved, 1-7 rotating) and every frame header carries a 3-bit version. frame.Parse looks up the dictionary and checkSum for that version. Old devices keep sending at old versions safely; unmapped keys trigger a targeted push only to devices that need it.">这正是版本环设计的核心。云端保留 8 个槽位（0 号空表保留，1–7 环形复用），设备帧头自带 3 bit 版本号，云端 frame.Parse 按帧头版本回查当时的键表和 checkSum 来解码。旧设备继续用旧版本号发包完全没问题；新键触发云端按需给单台设备补发，无需全网同时升级。</p>
+      </details>
+      <details>
+        <summary data-zh="为什么不用 Zstd 字典？既然 CZ-DSC 都能做出来，CF-DSC 还有什么不可替代？" data-en="Why not just use Zstd dictionaries? What is CF-DSC's edge over CZ-DSC?">为什么不用 Zstd 字典？既然 CZ-DSC 都能做出来，CF-DSC 还有什么不可替代？</summary>
+        <p data-zh="CZ-DSC 是我们自己实现并开源的实例，数据证明它在长报文、字典训练到位时确实更强（跨行业 +8.26～28.11 pp）。但它的前提是「每个行业离线训好字典 + 双端逐字节同步」。在报文只有几十到一百多字节的设备侧场景，同步一份 8 KB 统计字典本身的流量与运维成本就不容忽视；而 CF-DSC 同步的只是一张轻量 key 映射表，还能空表起步、边跑边长。" data-en="We built and open-sourced CZ-DSC ourselves — on long payloads with well-trained dictionaries it genuinely wins (+8.26 to +28.11 pp). But that requires offline per-domain dictionary training and byte-identical sync. When your uplink messages are 80 bytes and the Zstd dictionary itself is 8 KB, the cost of shipping and maintaining that statistical model matters. CF-DSC syncs only a tiny key map and starts empty.">CZ-DSC 是我们自己实现并开源的实例，数据证明它在长报文、字典训练到位时确实更强（跨行业 +8.26～28.11 pp）。但它的前提是「每个行业离线训好字典 + 双端逐字节同步」。在报文只有几十到一百多字节的设备侧场景，同步一份 8 KB 统计字典本身的流量与运维成本就不容忽视；而 CF-DSC 同步的只是一张轻量 key 映射表，还能空表起步、边跑边长。</p>
+      </details>
+      <details>
+        <summary data-zh="商业项目可以用吗？数据脱敏干净吗？" data-en="Can I use this commercially? Is the data fully desensitized?">商业项目可以用吗？数据脱敏干净吗？</summary>
+        <p data-zh="代码采用 MIT 许可，可商用、可闭源修改、可集成进自己的产品，只需保留版权与许可声明。脱敏数据与合成数据为 CC BY 4.0；论文数据里的 ICCID 已用保格式双射映射替换，仓库内不含真实设备标识、数据库转储或服务器凭据。" data-en="Yes — code is MIT licensed (commercial use, closed-source integration and modification allowed with copyright notice retained). Desensitized/synthetic data is CC BY 4.0. Device ICCIDs are replaced via a format-preserving bijection; no real identifiers, DB dumps or credentials are included.">代码采用 MIT 许可，可商用、可闭源修改、可集成进自己的产品，只需保留版权与许可声明。脱敏数据与合成数据为 CC BY 4.0；论文数据里的 ICCID 已用保格式双射映射替换，仓库内不含真实设备标识、数据库转储或服务器凭据。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="container">
+  <div class="cta-banner">
+    <h2 style="margin-bottom:16px" data-zh-html="让下一万台设备上线，<span class='grad-text'>不再为字典发愁。</span>" data-en-html="Onboard your next 10,000 devices <span class='grad-text'>without dictionary headaches.</span>">让下一万台设备上线，<span class="grad-text">不再为字典发愁。</span></h2>
+    <p style="color:var(--muted);max-width:620px;margin:0 auto 30px;font-size:16px" data-zh="如果你厌倦了维护离线压缩字典，给 DSC 一颗 Star，或者在你的设备上跑一把 harness。你的 Star 是这个论文项目继续演进最大的动力。" data-en="If you are tired of babysitting offline compression dictionaries, star DSC or run the harness on your own telemetry. Your star helps this research project grow.">如果你厌倦了维护离线压缩字典，给 DSC 一颗 Star，或者在你的设备上跑一把 harness。你的 Star 是这个论文项目继续演进最大的动力。</p>
+    <div class="hero-cta" style="justify-content:center;margin-bottom:0">
+      <a class="btn btn-primary js-gh-link" href="https://github.com/PocoSen/dsc-json-compression" target="_blank" rel="noopener" data-zh="★ 前往 GitHub 仓库 Star & Fork" data-en="★ Star & Fork on GitHub">★ 前往 GitHub 仓库 Star &amp; Fork</a>
+      <a class="btn btn-ghost" href="README.md" data-zh="阅读完整技术文档" data-en="Read Full Documentation">阅读完整技术文档</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p style="font-size:15px;color:#cbd5e1;margin-bottom:6px"><strong>DSC: A Compression Algorithm for JSON Communication Data in IoT</strong></p>
+    <p data-zh="作者：Sen Wang, Kongwei Zhu · 论文发表于 EIBDCT 2025（IET Conference Proceedings, DOI: 10.1049/icp.2025.2750）" data-en="Authors: Sen Wang & Kongwei Zhu · Published in EIBDCT 2025 (IET Conference Proceedings, DOI: 10.1049/icp.2025.2750)">作者：Sen Wang, Kongwei Zhu · 论文发表于 EIBDCT 2025（IET Conference Proceedings, DOI: 10.1049/icp.2025.2750）</p>
+    <p style="font-size:12px;color:#64748b;margin-top:10px;max-width:780px;margin-left:auto;margin-right:auto;line-height:1.7" data-zh="说明：本项目是在已发表论文基础上进一步演进的开源工程，并非与论文实验代码逐行对应的原始快照；论文发表后新增了部分算法实例、基准与中间件完善工作，核心压缩思想保持一致。" data-en="Note: This repository is an ongoing project evolved from the published paper, not a line-by-line snapshot of the original experiment code. Post-publication additions include new algorithm instances, benchmarks, and middleware refinements; the core compression principle remains unchanged.">说明：本项目是在已发表论文基础上进一步演进的开源工程，并非与论文实验代码逐行对应的原始快照；论文发表后新增了部分算法实例、基准与中间件完善工作，核心压缩思想保持一致。</p>
+    <p style="margin-top:10px">Code under MIT License · Desensitized &amp; synthetic datasets under CC BY 4.0 · Third-party datasets credited in <a href="DATA_SOURCES.md">DATA_SOURCES.md</a></p>
+    <div class="cite-box mono">@inproceedings{wang2025dsc,
+  title     = {DSC: A Compression Algorithm for JSON Communication Data in IoT},
+  author    = {Wang, Sen and Zhu, Kongwei},
+  booktitle = {EIBDCT 2025}, year = {2025}, publisher = {IET Conference Proceedings},
+  doi       = {10.1049/icp.2025.2750}
+}</div>
+  </div>
+</footer>
+
+<script>
+// === 部署前只需改这一行：替换成你的 GitHub 仓库地址 ===
+const GITHUB_URL = "https://github.com/PocoSen/dsc-json-compression";
+document.querySelectorAll(".js-gh-link").forEach(a => a.href = GITHUB_URL);
+
+// Language toggle
+let lang = "zh";
+try { lang = localStorage.getItem("dsc_lang") || "zh"; } catch (e) {}
+function applyLang(l) {
+  lang = l;
+  document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+  document.querySelectorAll("[data-zh]").forEach(el => {
+    const v = el.getAttribute(l === "zh" ? "data-zh" : "data-en");
+    if (v !== null) el.textContent = v;
+  });
+  document.querySelectorAll("[data-zh-html]").forEach(el => {
+    const v = el.getAttribute(l === "zh" ? "data-zh-html" : "data-en-html");
+    if (v !== null) el.innerHTML = v;
+  });
+  document.getElementById("btnPause").textContent = paused
+    ? (l === "zh" ? "继续" : "Resume")
+    : (l === "zh" ? "暂停" : "Pause");
+  document.getElementById("langToggle").textContent = l === "zh" ? "English" : "中文";
+  try { localStorage.setItem("dsc_lang", l); } catch (e) {}
+}
+document.getElementById("langToggle").addEventListener("click", () => applyLang(lang === "zh" ? "en" : "zh"));
+
+// Tabs + copy
+let currentTab = "benchTab";
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    ["benchTab","mwTab","genTab"].forEach(id => {
+      document.getElementById(id).style.display = id === currentTab ? "block" : "none";
+    });
+  });
+});
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  const txt = document.getElementById(currentTab).innerText;
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  const b = document.getElementById("copyBtn");
+  b.textContent = lang === "zh" ? "已复制 ✓" : "Copied ✓";
+  setTimeout(() => b.textContent = lang === "zh" ? "复制命令" : "Copy", 1800);
+});
+
+// Animate benchmark bars on view
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      en.target.querySelectorAll(".bar-fill").forEach(bar => bar.style.width = bar.dataset.w);
+    }
+  });
+}, { threshold: 0.25 });
+io.observe(document.getElementById("bench"));
+
+// Interactive dictionary evolution simulator
+const baseDict = { "type": 1, "temp_1": 2, "fan_1": 3, "curtain_1": 4 };
+let simDict = Object.assign({}, baseDict);
+let simVer = 1;
+let newFieldMode = false;
+let newFieldsAdded = 0;
+let paused = false;
+let tickCount = 0;
+const extraKeysPool = ["humidity_ext", "nh3_ppm", "co2_ppm", "light_lux", "water_level"];
+const extraKeys = [];
+const histFrames = []; // track versions of recent frames to demonstrate in-flight decoding
+
+function logLine(html) {
+  const box = document.getElementById("simStream");
+  const div = document.createElement("div");
+  div.className = "log-line";
+  div.innerHTML = html;
+  box.prepend(div);
+  while (box.children.length > 7) box.removeChild(box.lastChild);
+}
+
+function refreshRing() {
+  const slots = document.querySelectorAll("#ringStrip .slot");
+  slots.forEach((s, idx) => s.classList.toggle("active", idx === simVer));
+  document.getElementById("verBadge").textContent = "v" + simVer;
+  document.getElementById("simKeys").textContent = Object.keys(simDict).length;
+}
+
+function stepSim() {
+  if (paused) return;
+  tickCount++;
+  const payload = { type: 2, temp_1: 23, fan_1: 1, curtain_1: 0 };
+  // Occasionally include an unmapped new key
+  let unmapped = [];
+  if (newFieldMode && extraKeys.length > 0) {
+    const k = extraKeys[tickCount % extraKeys.length];
+    payload[k] = 412;
+    if (!(k in simDict)) unmapped.push(k);
+  } else if (extraKeys.length > 0 && tickCount % 3 === 0) {
+    const k = extraKeys[0];
+    payload[k] = 410;
+    if (!(k in simDict)) unmapped.push(k);
+  }
+
+  const jsonLen = JSON.stringify(payload).length + 24;
+  // Approximate compression proportional to key coverage
+  const coverage = 1 - (unmapped.length / Object.keys(payload).length);
+  const ratioApprox = 0.36 + 0.28 * coverage;
+  const saved = (1 - ratioApprox) * 100 + ((tickCount * 7) % 3 - 1) * 0.3;
+  document.getElementById("simSaving").textContent = saved.toFixed(1) + "%";
+  document.getElementById("simUnmapped").textContent = unmapped.length;
+
+  histFrames.push(simVer);
+  if (histFrames.length > 5) histFrames.shift();
+  const inFlightVer = histFrames[0];
+
+  const keysList = unmapped.map(k=>'"'+k+'"').join(",");
+  if (unmapped.length > 0) {
+    if (lang === "zh") {
+      logLine(`<span class="tag-m">[上行 v${simVer}]</span> 部分混排帧 ${jsonLen}B → <span class="tag-c">${Math.round(jsonLen*(1-saved/100))}B</span> <span class="tag-y">含新键 ${keysList}（原样字符串发送，不丢键）</span>`);
+      logLine(`<span class="tag-g">[云端自愈]</span> SeparateKey 检出 ${unmapped.length} 个未编码键 → 向 /dsc/d/D_7F2A 推送当前字典`);
+    } else {
+      logLine(`<span class="tag-m">[Uplink v${simVer}]</span> Mixed frame ${jsonLen}B → <span class="tag-c">${Math.round(jsonLen*(1-saved/100))}B</span> <span class="tag-y">new key ${keysList} (sent as string, 0 lost)</span>`);
+      logLine(`<span class="tag-g">[Cloud Self-Heal]</span> SeparateKey found ${unmapped.length} unmapped key(s) -> push dict to /dsc/d/D_7F2A`);
+    }
+  } else {
+    if (lang === "zh") {
+      logLine(`<span class="tag-m">[上行 v${simVer}]</span> CF-DSC 压缩 ${jsonLen}B → <span class="tag-c">${Math.round(jsonLen*(1-saved/100))}B</span> · <span class="tag-g">解压往返一致 ✓</span> · 旧版本在途帧 v${inFlightVer} 同步可解`);
+    } else {
+      logLine(`<span class="tag-m">[Uplink v${simVer}]</span> CF-DSC ${jsonLen}B → <span class="tag-c">${Math.round(jsonLen*(1-saved/100))}B</span> · <span class="tag-g">lossless round-trip ✓</span> · in-flight v${inFlightVer} still decodes`);
+    }
+  }
+}
+
+document.getElementById("btnInject").addEventListener("click", () => {
+  newFieldMode = true;
+  if (extraKeys.length === 0) extraKeys.push("humidity_ext");
+  else if (extraKeys.length < extraKeysPool.length) extraKeys.push(extraKeysPool[extraKeys.length]);
+  logLine(lang === "zh"
+    ? `<span class="tag-y">[业务变更]</span> 设备固件新增传感字段，字典尚未包含新键 → 立即模拟部分混排发送`
+    : `<span class="tag-y">[Schema Change]</span> Firmware adds new fields not yet in dictionary -> partial-mixed frames`);
+  stepSim();
+});
+
+document.getElementById("btnEvolve").addEventListener("click", () => {
+  // Add pending extra keys into new dictionary via FLWS export
+  extraKeys.forEach(k => { if (!(k in simDict)) simDict[k] = Object.keys(simDict).length + 1; });
+  if (newFieldMode && extraKeys.length === 0) extraKeys.push(extraKeysPool[0]);
+  simVer = (simVer % 7) + 1; // rotate 1..7, never overwrite slot 0
+  newFieldMode = false;
+  refreshRing();
+  logLine(lang === "zh"
+    ? `<span class="tag-g">[FLWS 导出]</span> PUT /dict/update/0.5 → 生成新键表 v${simVer}（8 槽环形切换，0 号空表保留）`
+    : `<span class="tag-g">[FLWS Export]</span> PUT /dict/update/0.5 -> new key map v${simVer} (ring slot rotation, slot 0 reserved)`);
+  logLine(lang === "zh"
+    ? `<span class="tag-c">[MQTT 下发]</span> 推送 {version:${simVer}, checksum, dict} 至 /dsc/d/D_7F2A · 旧版本帧仍可解`
+    : `<span class="tag-c">[MQTT Push]</span> Deliver {version:${simVer}, checksum, dict} to /dsc/d/D_7F2A · old frames still decode`);
+  stepSim();
+});
+
+document.getElementById("btnPause").addEventListener("click", () => {
+  paused = !paused;
+  applyLang(lang);
+});
+
+// Initial state & periodic ticks
+applyLang(lang);
+refreshRing();
+logLine(lang === "zh"
+  ? `<span class="tag-c">[在线演化演示]</span> 点击上方按钮：模拟新增字段（看部分混排）或演化新字典（看 v2–v7 版本环轮换）`
+  : `<span class="tag-c">[Live Demo]</span> Use buttons above to inject new keys (partial mixing) or evolve dictionary (ring v2–v7)`);
+logLine(lang === "zh"
+  ? `<span class="tag-g">[协议说明]</span> 真实协议 0 号槽永久保留空表，1–7 号槽环形迭代，云端按帧头版本号回查历史字典`
+  : `<span class="tag-g">[Protocol]</span> Slot 0 stays empty forever; slots 1–7 rotate; cloud decodes via frame version lookup`);
+setInterval(stepSim, 1700);
+</script>
+</body>
+</html>

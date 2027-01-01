@@ -1,0 +1,77 @@
+=== START none 11:36:05
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+RESULT	none	n=346252	SpaSaving=0.00%	Time=0.02s	Ratio=1.00	AvgTPS=1220.87MB/s	TRR=1220.87	verified=true
+TOTAL_WALL=0.0s
+=== END none 11:36:06
+=== START miniz 11:36:06
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+RESULT	miniz	n=346252	SpaSaving=20.48%	Time=29.46s	Ratio=1.26	AvgTPS=0.86MB/s	TRR=0.68	verified=true
+TOTAL_WALL=29.5s
+=== END miniz 11:36:37
+=== START fastlz 11:36:37
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+RESULT	fastlz	n=346252	SpaSaving=21.77%	Time=0.68s	Ratio=1.28	AvgTPS=37.57MB/s	TRR=29.39	verified=true
+TOTAL_WALL=0.7s
+=== END fastlz 11:36:39
+=== START snappy 11:36:39
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+RESULT	snappy	n=346252	SpaSaving=23.13%	Time=0.11s	Ratio=1.30	AvgTPS=234.90MB/s	TRR=180.58	verified=true
+TOTAL_WALL=0.1s
+=== END snappy 11:36:40
+=== START lz4hc 11:36:40
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+RESULT	lz4hc	n=346252	SpaSaving=23.56%	Time=12.78s	Ratio=1.31	AvgTPS=1.98MB/s	TRR=1.52	verified=true
+TOTAL_WALL=12.8s
+=== END lz4hc 11:36:54
+=== START lz4 11:36:55
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+RESULT	lz4	n=346252	SpaSaving=-4.63%	Time=106.38s	Ratio=0.96	AvgTPS=0.24MB/s	TRR=0.25	verified=true
+TOTAL_WALL=106.5s
+=== END lz4 11:38:42
+=== START cf_dsc 11:38:42
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+DICT	entries=33
+RESULT	cf_dsc	n=346252	SpaSaving=64.05%	Time=5.05s	Ratio=2.78	AvgTPS=5.02MB/s	TRR=1.80	verified=true
+TOTAL_WALL=13.7s
+=== END cf_dsc 11:38:57
+=== START clh_dsc 11:38:57
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+DICT	entries=33
+RESULT	clh_dsc	n=346252	SpaSaving=62.75%	Time=18.60s	Ratio=2.68	AvgTPS=1.36MB/s	TRR=0.51	verified=true
+TOTAL_WALL=27.6s
+=== END clh_dsc 11:39:26
+=== START cs_dsc 11:39:26
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+DICT	entries=33
+RESULT	cs_dsc	n=346252	SpaSaving=62.31%	Time=4.74s	Ratio=2.65	AvgTPS=5.35MB/s	TRR=2.02	verified=true
+TOTAL_WALL=13.3s
+=== END cs_dsc 11:39:41
+=== START cm_dsc 11:39:41
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+DICT	entries=33
+RESULT	cm_dsc	n=346252	SpaSaving=49.99%	Time=37.74s	Ratio=2.00	AvgTPS=0.67MB/s	TRR=0.34	verified=true
+TOTAL_WALL=47.5s
+=== END cm_dsc 11:40:30
+=== START cl_dsc 11:40:30
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+DICT	entries=33
+RESULT	cl_dsc	n=346252	SpaSaving=40.18%	Time=118.20s	Ratio=1.67	AvgTPS=0.21MB/s	TRR=0.13	verified=true
+TOTAL_WALL=129.0s
+=== END cl_dsc 11:42:40
+=== START zstd_fixed_gas 11:42:40
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+ZDICT	file=benchmark/zstand/dictionary_file_gas	size=112640
+RESULT	zstd_fixed(benchmark/zstand/dictionary_file_gas)	n=346252	SpaSaving=4.79%	Time=66.74s	Ratio=1.05	AvgTPS=0.38MB/s	TRR=0.36	verified=true
+TOTAL_WALL=69.8s
+=== START zstd_fixed_max 11:43:51
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+ZDICT	file=benchmark/zstand/dictionary_max.dict	size=7108
+RESULT	zstd_fixed(benchmark/zstand/dictionary_max.dict)	n=346252	SpaSaving=33.36%	Time=3.78s	Ratio=1.50	AvgTPS=6.71MB/s	TRR=4.47	verified=true
+TOTAL_WALL=5.7s
+=== START zstd_fixed_nodict 11:43:58
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+RESULT	zstd_fixed()	n=346252	SpaSaving=10.00%	Time=1.70s	Ratio=1.11	AvgTPS=14.89MB/s	TRR=13.40	verified=true
+TOTAL_WALL=3.5s
+=== START zstd_orig_gas 11:44:03
+DATASET	rows=346252	totalBytes=26591109	totalMiB=25.36	avg=76.80	min=41	max=165
+=== DONE 11:44:27

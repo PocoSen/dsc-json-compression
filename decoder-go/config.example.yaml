@@ -1,0 +1,12 @@
+# Copy to config.yaml and adjust for your broker / hosts
+system:
+  addr: 11175
+
+mqtt:
+  host: 127.0.0.1
+  port: 1883
+  username: ""
+  password: ""
+
+dmc:
+  mqttRepublish: true

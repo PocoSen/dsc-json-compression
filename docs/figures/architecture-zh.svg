@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" width="1240" height="720" font-family="Segoe UI, PingFang SC, Microsoft YaHei, Noto Sans, sans-serif">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#0b1224"/>
+    <stop offset="100%" stop-color="#111c35"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#22d3ee"/>
+    <stop offset="100%" stop-color="#34d399"/>
+  </linearGradient>
+  <marker id="arrowUp" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#22d3ee"/>
+  </marker>
+  <marker id="arrowDown" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#34d399"/>
+  </marker>
+</defs>
+<rect x="4" y="4" width="1232" height="712" rx="24" fill="url(#bg)" stroke="#1e293b" stroke-width="2"/>
+<text x="620" y="52" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="700">DSC 云边动态字典闭环架构</text>
+<text x="620" y="84" text-anchor="middle" fill="#94a3b8" font-size="16">0 号空字典起步 · 部分替换不丢新键 · 在线演化 · 8 槽版本环弹性同步</text>
+<rect x="80" y="108" width="1080" height="4" rx="2" fill="url(#accent)" opacity="0.7"/>
+<rect x="36" y="145" width="310" height="395" rx="18" fill="#0f1b33" stroke="#22d3ee" stroke-width="1.5" stroke-opacity="0.5"/>
+<text x="191" y="185" text-anchor="middle" fill="#22d3ee" font-size="19" font-weight="700">边缘端 · LuatOS 编码器</text>
+<text x="191" y="210" text-anchor="middle" fill="#64748b" font-size="13" font-family="monospace">encoder-lua/</text>
+<text x="58" y="248" fill="#a5f3fc" font-size="14.5">冷启动: dict = {} / version = 0</text>
+<text x="58" y="292" fill="#e2e8f0" font-size="14.5">D 键替换（字典有的才换）</text>
+<text x="58" y="336" fill="#e2e8f0" font-size="14.5">S Canonical CBOR 序列化</text>
+<text x="58" y="380" fill="#e2e8f0" font-size="14.5">C FastLZ 轻量压缩（CF-DSC）</text>
+<text x="58" y="424" fill="#a5f3fc" font-size="14.5">帧头: 3bit 版本 + 长度</text>
+<text x="58" y="468" fill="#e2e8f0" font-size="14.5">payload 绑定版本 checkSum 混淆</text>
+<rect x="894" y="145" width="310" height="395" rx="18" fill="#0f1b33" stroke="#a78bfa" stroke-width="1.5" stroke-opacity="0.55"/>
+<text x="1049" y="185" text-anchor="middle" fill="#c4b5fd" font-size="19" font-weight="700">云端中间件 · Go / Gin</text>
+<text x="1049" y="210" text-anchor="middle" fill="#64748b" font-size="13" font-family="monospace">decoder-go/</text>
+<text x="912" y="248" fill="#e2e8f0" font-size="13.8">EMQX Webhook: POST /emqx/report</text>
+<text x="912" y="300" fill="#e2e8f0" font-size="13.8">frame.Parse: 按帧头版本查 checkSum</text>
+<text x="912" y="352" fill="#e2e8f0" font-size="13.8">SeparateKey: 整数键查表 / 新键直收</text>
+<text x="912" y="404" fill="#e2e8f0" font-size="13.8">FastLZ + CBOR 还原 + 键 ID 映射回原名</text>
+<text x="912" y="456" fill="#e2e8f0" font-size="13.8">输出标准 JSON → HTTP 转发 / MQTT 重发布</text>
+<rect x="392" y="305" width="456" height="235" rx="18" fill="#10241f" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.6"/>
+<text x="620" y="342" text-anchor="middle" fill="#34d399" font-size="19" font-weight="700">动态字典引擎（字典随业务生长）</text>
+<text x="620" y="365" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-family="monospace" opacity="0.8">decoder-go/dsc/dictionary/</text>
+<text x="414" y="400" fill="#ecfdf5" font-size="14.5">CountTable: 解码时实时统计键频</text>
+<text x="414" y="434" fill="#ecfdf5" font-size="14.5">PUT /dict/update/:w 触发权重导出 / FLWS</text>
+<text x="414" y="468" fill="#ecfdf5" font-size="14.5">8 槽版本环: 0 号空表保留，1–7 环形迭代</text>
+<text x="414" y="502" fill="#ecfdf5" font-size="14.5">自愈下发: 发现未编码新键 → 主动推送字典</text>
+<line x1="346" y1="205" x2="886" y2="205" stroke="#22d3ee" stroke-width="3" marker-end="url(#arrowUp)"/>
+<text x="616" y="168" text-anchor="middle" fill="#67e8f9" font-size="15" font-weight="600">MQTT 上行  topic: /dsc/p/&lt;clientId&gt;</text>
+<text x="616" y="192" text-anchor="middle" fill="#cbd5e1" font-size="13.5">整数键 ID + 未编码新键（字符串）混排共存</text>
+<line x1="894" y1="265" x2="354" y2="265" stroke="#34d399" stroke-width="3" marker-end="url(#arrowDown)"/>
+<text x="624" y="259" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="600">MQTT 下行  topic: /dsc/d/&lt;clientId&gt;</text>
+<text x="624" y="288" text-anchor="middle" fill="#a7f3d0" font-size="13" font-family="monospace">JSON: { version, checksum, dict }</text>
+<path d="M 848 375 C 870 375, 870 340, 894 340" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M 894 395 C 872 395, 870 412, 848 412" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="120" y="600" width="1000" height="62" rx="14" fill="#1e293b" opacity="0.65"/>
+<text x="620" y="638" text-anchor="middle" fill="#e2e8f0" font-size="17">所有历史版本字典保留在环形槽位中：旧版本设备与在途旧帧均可正确解码</text>
+</svg>
