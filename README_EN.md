@@ -1,6 +1,6 @@
 # DSC — Dynamic Dictionary JSON Compression Framework & Cloud-Edge Middleware for IoT
 
-[中文文档](README.md) · [How It Works](#2-how-dsc-works-a-byte-level-walkthrough-of-d--s--c) · [Cloud-Edge Protocol](#3-cloud-edge-dynamic-dictionary-protocol) · [Quick Start](#5-quick-start) · [Benchmarks](#6-benchmarks--selection-guide) · [Data Sources](DATA_SOURCES.md) · [Errata](ERRATA.md)
+[中文文档](README.md) · [Live Demo](https://pocosen.github.io/dsc-json-compression/) · [How It Works](#2-how-dsc-works-a-byte-level-walkthrough-of-d--s--c) · [Cloud-Edge Protocol](#3-cloud-edge-dynamic-dictionary-protocol) · [Quick Start](#5-quick-start) · [Benchmarks](#6-benchmarks--selection-guide) · [Data Sources](DATA_SOURCES.md) · [Errata](ERRATA.md)
 
 [![Go](https://img.shields.io/badge/Go-%3E%3D1.22-00ADD8?logo=go)](go.mod)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)

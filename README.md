@@ -1,6 +1,6 @@
 # DSC — 面向物联网短 JSON 报文的动态字典压缩框架与云边协同中间件
 
-[English](README_EN.md) · [设计原理](#二核心算法原理从一条-json-看懂-d--s--c) · [云边协议](#三云边动态字典协同与传输协议) · [快速上手](#五快速上手) · [实测基准](#六实测基准与工程选型) · [数据来源](DATA_SOURCES.md) · [论文勘误](ERRATA.md)
+[English](README_EN.md) · [在线演示页](https://pocosen.github.io/dsc-json-compression/) · [设计原理](#二核心算法原理从一条-json-看懂-d--s--c) · [云边协议](#三云边动态字典协同与传输协议) · [快速上手](#五快速上手) · [实测基准](#六实测基准与工程选型) · [数据来源](DATA_SOURCES.md) · [论文勘误](ERRATA.md)
 
 [![Go](https://img.shields.io/badge/Go-%3E%3D1.22-00ADD8?logo=go)](go.mod)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
